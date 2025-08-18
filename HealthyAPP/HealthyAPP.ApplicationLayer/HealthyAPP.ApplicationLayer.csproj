@@ -10,4 +10,8 @@
     <ProjectReference Include="..\HealthyAPP.InfrastructureLayer\HealthyAPP.InfrastructureLayer.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="MappingProfiles\" />
+  </ItemGroup>
+
 </Project>

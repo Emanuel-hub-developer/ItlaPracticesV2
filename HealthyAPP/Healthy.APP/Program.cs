@@ -26,7 +26,38 @@ builder.Services.AddTransient<IHealthLogService, HealthLogService>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+
+
+
+var allowedOrigins = new string[]
+{
+    "http://localhost:5072", //URL del frontend en el desarrollo
+    "https://localhost:7014" // URL del frontend en el desarrollo sin HTTPS
+};
+
+//Configurar CORS para permitir acceso desde el frontend
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowLocalhost", policy =>
+    {
+        policy.WithOrigins(allowedOrigins)
+              .AllowAnyMethod()
+              .AllowAnyHeader();
+    });
+});
+
 var app = builder.Build();
+
+//builder.Services.AddCors(options =>
+//{
+//    options.AddPolicy("AllowEverybody", policy =>
+//    {
+//        policy.AllowAnyOrigin()
+//              .AllowAnyMethod()
+//              .AllowAnyHeader();
+//    });
+//});
+
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -35,7 +66,11 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+
 app.UseHttpsRedirection();
+
+// Habilitar CORS
+app.UseCors("AllowLocalhost");
 
 app.UseAuthorization();
 
