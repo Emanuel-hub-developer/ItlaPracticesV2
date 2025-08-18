@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Healthy.APP.Controllers
 {
-    [Route("api/")]
+    [Route("api/[controller]")]
     [ApiController]
     public class UserController : Controller
     {

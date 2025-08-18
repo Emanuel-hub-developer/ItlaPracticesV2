@@ -4,76 +4,64 @@ using HealthyAPP.InfrastructureLayer.Context;
 using HealthyAPP.InfrastructureLayer.Interfaces;
 using HealthyAPP.InfrastructureLayer.Repositories;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
-builder.Services.AddControllers();
+builder.Services.AddControllers();                
+builder.Services.AddRazorPages();                
 builder.Services.AddDbContext<HealthyAPPContext>(options =>
 {
     options.UseSqlServer(builder.Configuration.GetConnectionString("HealthyAPP"));
 });
 
 
-builder.Services.AddTransient<IUnitOfWork,UnitOfWork>();
-builder.Services.AddTransient<IUserService, UserService>();
-builder.Services.AddTransient<IRoutineService, RoutineService>();
-builder.Services.AddTransient<IMealPlanService, MealPlanService>();
-builder.Services.AddTransient<IHealthLogService, HealthLogService>();
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IRoutineService, RoutineService>();
+builder.Services.AddScoped<IMealPlanService, MealPlanService>();
+builder.Services.AddScoped<IHealthLogService, HealthLogService>();
 
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+// Swagger
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-
-
-
-var allowedOrigins = new string[]
-{
-    "http://localhost:5072", //URL del frontend en el desarrollo
-    "https://localhost:7014" // URL del frontend en el desarrollo sin HTTPS
-};
-
-//Configurar CORS para permitir acceso desde el frontend
+// ====== Configuración CORS para Blazor o cualquier frontend ======
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowLocalhost", policy =>
-    {
-        policy.WithOrigins(allowedOrigins)
-              .AllowAnyMethod()
-              .AllowAnyHeader();
-    });
+    options.AddPolicy("AllowEveryBodyFrontend",
+        policy =>
+        {
+            policy.WithOrigins("https://localhost:7014") 
+                  .AllowAnyHeader()
+                  .AllowAnyMethod();
+        });
 });
 
 var app = builder.Build();
 
-//builder.Services.AddCors(options =>
-//{
-//    options.AddPolicy("AllowEverybody", policy =>
-//    {
-//        policy.AllowAnyOrigin()
-//              .AllowAnyMethod()
-//              .AllowAnyHeader();
-//    });
-//});
-
-
-// Configure the HTTP request pipeline.
+// ====== Middleware ======
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
-
 app.UseHttpsRedirection();
 
-// Habilitar CORS
-app.UseCors("AllowLocalhost");
+// Activar CORS
+app.UseCors("AllowEveryBodyFrontend");
+
+app.UseStaticFiles();      
+app.UseRouting();
 
 app.UseAuthorization();
 
+
 app.MapControllers();
+app.MapRazorPages();
+
+
+app.MapFallbackToFile("index.html");
 
 app.Run();
