@@ -24,6 +24,8 @@ namespace HealthyAPP.InfrastructureLayer.Context
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            base.OnModelCreating(modelBuilder);
+
             // User - Routine (1 - many)
             modelBuilder.Entity<User>()
                 .HasMany(u => u.Routines)
@@ -46,4 +48,6 @@ namespace HealthyAPP.InfrastructureLayer.Context
                 .OnDelete(DeleteBehavior.Cascade);
         }
     }
-}
+
+    }
+
