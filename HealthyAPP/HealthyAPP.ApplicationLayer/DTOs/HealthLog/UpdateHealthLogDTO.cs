@@ -13,5 +13,7 @@ namespace HealthyAPP.ApplicationLayer.DTOs.HealthLog
         public decimal? Weight { get; set; }
         public string? Blood_Pressure { get; set; }
         public decimal? Glucose { get; set; }
+
+        public int UserId { get; set; }
     }
 }

@@ -46,9 +46,9 @@ namespace Healthy.APP.Controllers
         [Route("updateHealthLog/{id}")]
         public async Task<IActionResult> UpdateHealthLog([FromBody] UpdateHealthLogDTO request)
         {
-            await _healthLogService.UpdateHealthLog(request);
+            var result = await _healthLogService.UpdateHealthLog(request);
 
-            return NoContent();
+            return Ok(new {message = result });
         }
 
         [HttpDelete]
@@ -56,9 +56,9 @@ namespace Healthy.APP.Controllers
 
         public async Task<IActionResult> DeleteHealthLog(int id)
         {
-            await _healthLogService.DeleteHealthLog(id);
+            var result = await _healthLogService.DeleteHealthLog(id);
 
-            return NoContent();
+             return Ok(new { message = result });
         }
     }
 }

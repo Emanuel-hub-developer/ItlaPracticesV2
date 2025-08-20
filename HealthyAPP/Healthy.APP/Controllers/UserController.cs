@@ -1,5 +1,6 @@
 ﻿using HealthyAPP.ApplicationLayer.Contract;
 using HealthyAPP.ApplicationLayer.DTOs.User;
+using HealthyAPP.DomainLayer.Entities;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Healthy.APP.Controllers
@@ -46,9 +47,9 @@ namespace Healthy.APP.Controllers
 
         public async Task<IActionResult> UpdateUser([FromBody] UpdateUserDTO request)
         {
-           await _userService.UpdateUser(request);
+           var result = await _userService.UpdateUser(request);
 
-            return NoContent();
+            return Ok(new { message = result });
 
         }
 
@@ -57,9 +58,9 @@ namespace Healthy.APP.Controllers
 
         public async Task<IActionResult> DeleteUser(int id)
         {
-            await _userService.DeleteUser(id);
+            var result = await _userService.DeleteUser(id);
 
-            return NoContent();
+            return Ok(new { message = result });
         }
     }
 }

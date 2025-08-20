@@ -25,10 +25,12 @@ namespace HealthyAPP.ApplicationLayer.Services
 
             var mealPlansResponse = mealPlans.Select(mealPlan => new MealPlanDTO
             {
+                MealPlan_id = mealPlan.MealPlan_id,
                 Name = mealPlan.Name,
                 MealType = mealPlan.MealType,
                 Calories = mealPlan.Calories,
-                MealDate = mealPlan.MealDate
+                MealDate = mealPlan.MealDate,
+                UserId = mealPlan.User_id
 
             }).ToList();
 
@@ -38,19 +40,27 @@ namespace HealthyAPP.ApplicationLayer.Services
 
         public async Task<MealPlanDTO> GetMealPlanById(int id)
         {
-            if (id < 0)
+            if (id <= 0)
             {
                 throw new ArgumentOutOfRangeException("The id need to have a value.");
             }
             var mealPlan = await _unitOfWork.MealPlans.GetByIdAsync(id);
 
+            if (mealPlan == null)
+            {
+                throw new KeyNotFoundException($"Meal Plan with id {id} was not found.");
+            }
+
             var response = new MealPlanDTO
 
             {
+                MealPlan_id = mealPlan.MealPlan_id,
                 Name = mealPlan.Name,
                 MealType = mealPlan.MealType,
                 Calories = mealPlan.Calories,
-                MealDate = mealPlan.MealDate
+                MealDate = mealPlan.MealDate,
+                UserId=mealPlan.User_id
+                
             };
 
             return response;
@@ -66,7 +76,8 @@ namespace HealthyAPP.ApplicationLayer.Services
                 Name = request.Name,
                 MealType = request.MealType,
                 Calories = request.Calories,
-                MealDate = request.MealDate
+                MealDate = request.MealDate,
+                User_id = request.UserId
 
             };
 
@@ -80,13 +91,14 @@ namespace HealthyAPP.ApplicationLayer.Services
                 Name = request.Name,
                 MealType = request.MealType,
                 Calories = request.Calories,
-                MealDate = request.MealDate
+                MealDate = request.MealDate,
+                UserId = request.UserId
             };
 
         }
 
 
-        public async Task/*<MealPlanDTO> */UpdateMealPlan(UpdateMealPlanDTO request)
+        public async Task<string>UpdateMealPlan(UpdateMealPlanDTO request)
         {
             if (request == null || request.MealPlan_id <= 0)
             {
@@ -105,15 +117,17 @@ namespace HealthyAPP.ApplicationLayer.Services
             existingMealPlan.MealType = request.MealType;
             existingMealPlan.Calories = request.Calories;
             existingMealPlan.MealDate = request.MealDate;
+            existingMealPlan.User_id = request.UserId;
+
 
             await _unitOfWork.MealPlans.UpdateAsync(existingMealPlan);
             await _unitOfWork.CompleteAsync();
 
-
+            return "Update Meal Plan succesfully";
         }
 
 
-        public async Task DeleteMealPlan(int id)
+        public async Task<string> DeleteMealPlan(int id)
         {
             var existingMealPlan = await _unitOfWork.MealPlans.GetByIdAsync(id);
 
@@ -129,6 +143,7 @@ namespace HealthyAPP.ApplicationLayer.Services
                 throw new InvalidDataException("Failed to delete Meal Plan.");
             }
 
+            return "Deleted Meal Plan Succesfully";
         }
     }
 }

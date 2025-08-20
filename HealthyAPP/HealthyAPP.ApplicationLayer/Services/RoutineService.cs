@@ -1,4 +1,5 @@
-﻿using HealthyAPP.ApplicationLayer.Contract;
+﻿using Azure.Core;
+using HealthyAPP.ApplicationLayer.Contract;
 using HealthyAPP.ApplicationLayer.DTOs.Routine;
 using HealthyAPP.ApplicationLayer.DTOs.User;
 using HealthyAPP.DomainLayer.Entities;
@@ -27,6 +28,7 @@ namespace HealthyAPP.ApplicationLayer.Services
 
             var routinesResponse = routines.Select(routine => new RoutineDTO
             {
+                Routine_id = routine.Routine_id,
                 Name = routine.Name,
                 Description = routine.Description,
                 Duration_Minutes = routine.Duration_Minutes,
@@ -41,26 +43,31 @@ namespace HealthyAPP.ApplicationLayer.Services
 
         public async Task<RoutineDTO> GetRoutineById(int id)
         {
-            if (id < 0)
+            if (id <= 0)
             {
-                throw new ArgumentOutOfRangeException("The id need to have a value.");
+                throw new ArgumentOutOfRangeException(nameof(id), "The id must be greater than zero.");
             }
+
             var routine = await _unitOfWork.Routines.GetByIdAsync(id);
+
+            if (routine == null)
+            {
+                throw new KeyNotFoundException($"Routine with id {id} was not found.");
+            }
 
             var response = new RoutineDTO
             {
+                Routine_id = routine.Routine_id,
                 Name = routine.Name,
                 Description = routine.Description,
                 Duration_Minutes = routine.Duration_Minutes,
                 Type = routine.Type,
                 Performed_Date = routine.Performed_Date,
                 User_id = routine.User_id
-
             };
 
             return response;
         }
-
 
         public async Task<RoutineDTO> CreateRoutine(CreateRoutineDTO request)
         {
@@ -72,7 +79,8 @@ namespace HealthyAPP.ApplicationLayer.Services
                 Description = request.Description,
                 Duration_Minutes = request.Duration_Minutes,
                 Type = request.Type,
-                Performed_Date = request.Performed_Date
+                Performed_Date = request.Performed_Date,
+                User_id = request.User_id
 
             };
 
@@ -87,13 +95,14 @@ namespace HealthyAPP.ApplicationLayer.Services
                 Description = request.Description,
                 Duration_Minutes = request.Duration_Minutes,
                 Type = request.Type,
-                Performed_Date = request.Performed_Date
+                Performed_Date = request.Performed_Date,
+                User_id = request.User_id
             };
 
         }
 
 
-        public async Task/*<RoutineDTO> */UpdateRoutine(UpdateRoutineDTO request)
+        public async Task<string> UpdateRoutine(UpdateRoutineDTO request)
         {
             if (request == null || request.Routine_id <= 0)
             {
@@ -112,16 +121,17 @@ namespace HealthyAPP.ApplicationLayer.Services
             existingRoutine.Duration_Minutes = request.Duration_Minutes;
             existingRoutine.Type = request.Type;
             existingRoutine.Performed_Date = request.Performed_Date;
+            existingRoutine.User_id = request.User_id;
 
 
             await _unitOfWork.Routines.UpdateAsync(existingRoutine);
             await _unitOfWork.CompleteAsync();
 
-
+            return "Update Routine SuccessFully!";
         }
 
 
-        public async Task DeleteRoutine(int id)
+        public async Task<string> DeleteRoutine(int id)
         {
             var existingRoutine = await _unitOfWork.Routines.GetByIdAsync(id);
 
@@ -136,7 +146,12 @@ namespace HealthyAPP.ApplicationLayer.Services
             {
                 throw new InvalidDataException("Failed to delete routine.");
             }
+            else
+            {
+                return "Deleted Routine Succesfully!";
+            }
 
+            
         }
     }
 }

@@ -1,7 +1,9 @@
 ﻿using HealthyAPP.ApplicationLayer.Contract;
 using HealthyAPP.ApplicationLayer.DTOs.Routine;
 using HealthyAPP.ApplicationLayer.DTOs.User;
+using HealthyAPP.DomainLayer.Entities;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Routing;
 
 namespace Healthy.APP.Controllers
 {
@@ -47,9 +49,9 @@ namespace Healthy.APP.Controllers
 
         public async Task<IActionResult> UpdateRoutine([FromBody] UpdateRoutineDTO request)
         {
-            await _routineService.UpdateRoutine(request);
+            var result  = await _routineService.UpdateRoutine(request);
 
-            return NoContent();
+            return Ok(new { message = result });
 
         }
 
@@ -58,9 +60,9 @@ namespace Healthy.APP.Controllers
 
         public async Task<IActionResult> DeleteRoutine(int id)
         {
-            await _routineService.DeleteRoutine(id);
+           var result = await _routineService.DeleteRoutine(id);
 
-            return NoContent();
+             return Ok(new { message = result });
         }
     }
 }

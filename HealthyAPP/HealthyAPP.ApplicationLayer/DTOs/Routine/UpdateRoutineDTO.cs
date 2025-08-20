@@ -14,5 +14,7 @@ namespace HealthyAPP.ApplicationLayer.DTOs.Routine
         public int Duration_Minutes { get; set; }
         public string Type { get; set; }
         public DateTime Performed_Date { get; set; }
+
+        public int User_id { get; set; }
     }
 }

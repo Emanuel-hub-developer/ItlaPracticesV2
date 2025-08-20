@@ -27,6 +27,7 @@ namespace HealthyAPP.ApplicationLayer.Services
             {
                 User_id = user.User_id,
                 Name = user.Name,
+                Email = user.Email,
                 Age = user.Age,
                 Gender = user.Gender,
                 Height = user.Height,
@@ -45,12 +46,19 @@ namespace HealthyAPP.ApplicationLayer.Services
             {
                 throw new ArgumentOutOfRangeException("The id need to have a value");
             }
+
             var user = await _unitOfWork.Users.GetByIdAsync(id);
+
+            if (user == null)
+            {
+                throw new KeyNotFoundException($"User with id {id} was not found.");
+            }
 
             var response = new UserDTO
             {
                 User_id = user.User_id,
                 Name = user.Name,
+                Email = user.Email,
                 Age = user.Age,
                 Gender = user.Gender,
                 Height = user.Height,
@@ -87,6 +95,7 @@ namespace HealthyAPP.ApplicationLayer.Services
             {
                 User_id = user.User_id,
                 Name = user.Name,
+                Email = user.Email,
                 Age = user.Age,
                 Gender = user.Gender,
                 Height = user.Height,
@@ -97,7 +106,7 @@ namespace HealthyAPP.ApplicationLayer.Services
         }
 
 
-        public async Task/*<UserDTO> */UpdateUser(UpdateUserDTO request)
+        public async Task<string> UpdateUser(UpdateUserDTO request)
         {
             if (request == null || request.User_id <= 0)
             {
@@ -118,6 +127,7 @@ namespace HealthyAPP.ApplicationLayer.Services
             existingUser.Gender = request.Gender;
             existingUser.Height = request.Height;
             existingUser.Weight = request.Weight;
+            existingUser.Activity_Level = request.Activity_Level;
 
             await _unitOfWork.Users.UpdateAsync(existingUser);
             await _unitOfWork.CompleteAsync();
@@ -133,10 +143,12 @@ namespace HealthyAPP.ApplicationLayer.Services
             //    Weight = existingUser.Weight,
             //    Activity_Level = existingUser.Activity_Level
             //};
+
+            return "Updated User Succesfully!";
         }
 
 
-        public async Task DeleteUser(int id)
+        public async Task<string> DeleteUser(int id)
         {
             var existingUser = await _unitOfWork.Users.GetByIdAsync(id);
 
@@ -152,6 +164,7 @@ namespace HealthyAPP.ApplicationLayer.Services
                 throw new InvalidDataException("Failed to delete User.");
             }
 
+            return "Deleted User Succesfully!";
         }
     }
 }

@@ -5,11 +5,12 @@ using HealthyAPP.InfrastructureLayer.Interfaces;
 using HealthyAPP.InfrastructureLayer.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();                
-builder.Services.AddRazorPages();                
+
+             
 builder.Services.AddDbContext<HealthyAPPContext>(options =>
 {
     options.UseSqlServer(builder.Configuration.GetConnectionString("HealthyAPP"));
@@ -22,21 +23,27 @@ builder.Services.AddScoped<IRoutineService, RoutineService>();
 builder.Services.AddScoped<IMealPlanService, MealPlanService>();
 builder.Services.AddScoped<IHealthLogService, HealthLogService>();
 
+
+
+
+builder.Services.AddControllers().AddJsonOptions(options =>
+{
+    options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
+    options.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
+});
 // Swagger
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// ====== Configuración CORS para Blazor o cualquier frontend ======
+
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowEveryBodyFrontend",
-        policy =>
-        {
-            policy.WithOrigins("https://localhost:7014") 
-                  .AllowAnyHeader()
-                  .AllowAnyMethod();
-        });
+    options.AddPolicy("AllowAllOrigins",
+        builder => builder.AllowAnyOrigin()
+                          .AllowAnyMethod()
+                          .AllowAnyHeader());
 });
+
 
 var app = builder.Build();
 
@@ -49,19 +56,11 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-// Activar CORS
-app.UseCors("AllowEveryBodyFrontend");
+app.UseCors("AllowAllOrigins");
 
 app.UseStaticFiles();      
 app.UseRouting();
 
 app.UseAuthorization();
-
-
 app.MapControllers();
-app.MapRazorPages();
-
-
-app.MapFallbackToFile("index.html");
-
 app.Run();
