@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HealthyApp - Dashboard</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<link rel="stylesheet" href="css/sites.css" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="sidebar">
+<img src="https://github.com/Emanuel-hub-developer/text-editor-flask/blob/c8e67148642153a4e3289be1847f6c76ed933241/imgs/healthyLogo.png?raw=true" alt="Logo HealthyApp">
+<h2>HealthyApp 💗</h2>
+<ul>
+<li onclick="loadPage('users')"><i class="fa-solid fa-users"></i> <span>Usuarios</span></li>
+<li onclick="loadPage('healthlogs')"><i class="fa-solid fa-heart-pulse"></i> <span>Registros de Salud</span></li>
+<li onclick="loadPage('mealplans')"><i class="fa-solid fa-utensils"></i> <span>Planes de Comida</span></li>
+<li onclick="loadPage('routines')"><i class="fa-solid fa-dumbbell"></i> <span>Rutinas</span></li>
+</ul>
+</div>
+
+<div class="main-content">
+<div id="welcomeMessage" class="welcome-message">¡Bienvenido a HealthyApp! 💗</div>
+<div id="notification" class="notification"></div>
+<div id="content"></div>
+</div>
+
+<!-- Modal -->
+<div id="modalBackdrop" class="modal-backdrop">
+<div class="modal">
+<h3 id="modalTitle"></h3>
+<div id="modalFields"></div>
+<div style="text-align:right;">
+<button id="modalCancelBtn" onclick="closeModal()">Cancelar</button>
+<button id="modalSaveBtn">Aceptar</button>
+</div>
+</div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

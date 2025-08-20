@@ -47,16 +47,16 @@ namespace HealthyAPP.InfrastructureLayer.Repositories
         {
             var entity = await _context.Set<T>().FindAsync(id);
 
-            if (entity != null)
+            if (entity == null)   
             {
-                return false; //Not Found
+                return false; // Not Found
             }
 
             _context.Set<T>().Remove(entity);
 
             await _context.SaveChangesAsync();
 
-            return true; //Successfully deleted
+            return true; // Successfully deleted
         }
 
     }

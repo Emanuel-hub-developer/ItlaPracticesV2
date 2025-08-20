@@ -17,5 +17,7 @@ namespace HealthyAPP.ApplicationLayer.DTOs.MealPlan
         public int Calories { get; set; }
 
         public DateTime MealDate { get; set; }
+
+        public int UserId { get; set; }
     }
 }

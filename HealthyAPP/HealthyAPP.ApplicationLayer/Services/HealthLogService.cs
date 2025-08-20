@@ -26,10 +26,12 @@ namespace HealthyAPP.ApplicationLayer.Services
 
             var healthLogResponse = healthLog.Select(health => new HealthLogDTO
             {
+                HealthLog_Id = health.HealthLog_id,
                 LogDate = health.LogDate,
                 Blood_Pressure = health.Blood_Pressure,
                 Weight = health.Weight,
-                Glucose = health.Glucose
+                Glucose = health.Glucose,
+                UserId = health.User_id
 
             }).ToList();
 
@@ -39,19 +41,26 @@ namespace HealthyAPP.ApplicationLayer.Services
 
         public async Task<HealthLogDTO> GetHealthLogById(int id)
         {
-            if (id < 0)
+            if (id <= 0)
             {
                 throw new ArgumentOutOfRangeException("The id need to have a value.");
             }
             var healthLog = await _unitOfWork.HealthLogs.GetByIdAsync(id);
 
+            if (healthLog == null)
+            {
+                throw new KeyNotFoundException($"HealthLog with id {id} was not found.");
+            }
+
             var response = new HealthLogDTO
 
             {
+                HealthLog_Id = healthLog.HealthLog_id,
                 LogDate = healthLog.LogDate,
                 Blood_Pressure = healthLog.Blood_Pressure,
                 Weight = healthLog.Weight,
-                Glucose = healthLog.Glucose
+                Glucose = healthLog.Glucose,
+                UserId = healthLog.User_id 
             };
 
             return response;
@@ -67,7 +76,8 @@ namespace HealthyAPP.ApplicationLayer.Services
                 LogDate = request.LogDate,
                 Blood_Pressure = request.Blood_Pressure,
                 Weight = request.Weight,
-                Glucose = request.Glucose
+                Glucose = request.Glucose,
+                User_id = request.UserId
             };
 
             healthLog = await _unitOfWork.HealthLogs.CreateAsync(healthLog);
@@ -80,13 +90,14 @@ namespace HealthyAPP.ApplicationLayer.Services
                 LogDate = healthLog.LogDate,
                 Blood_Pressure = request?.Blood_Pressure,
                 Weight = request?.Weight,
-                Glucose = request?.Glucose
+                Glucose = request?.Glucose,
+                UserId = request.UserId
             };
 
         }
 
 
-        public async Task/*<HealthLogDTO> */UpdateHealthLog(UpdateHealthLogDTO request)
+        public async Task<string>UpdateHealthLog(UpdateHealthLogDTO request)
         {
             if (request == null || request.HealthLog_id <= 0)
             {
@@ -106,15 +117,17 @@ namespace HealthyAPP.ApplicationLayer.Services
             existingHealthLog.Blood_Pressure = request.Blood_Pressure;
             existingHealthLog.Weight = request.Weight;
             existingHealthLog.Glucose = request.Glucose;
+            existingHealthLog.User_id = request.UserId;
 
             await _unitOfWork.HealthLogs.UpdateAsync(existingHealthLog);
             await _unitOfWork.CompleteAsync();
 
-
+            return "Updated HealthLog Succesfully";
+               
         }
 
 
-        public async Task DeleteHealthLog(int id)
+        public async Task<string> DeleteHealthLog(int id)
         {
             var existingHealthLog = await _unitOfWork.HealthLogs.GetByIdAsync(id);
 
@@ -130,6 +143,7 @@ namespace HealthyAPP.ApplicationLayer.Services
                 throw new InvalidDataException("Failed to delete Health Log.");
             }
 
+            return "Deleted HealthLog Succesfully";
         }
     }
 }

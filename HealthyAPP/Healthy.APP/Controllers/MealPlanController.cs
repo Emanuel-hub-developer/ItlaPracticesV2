@@ -1,6 +1,7 @@
 ﻿using HealthyAPP.ApplicationLayer.Contract;
 using HealthyAPP.ApplicationLayer.DTOs.MealPlan;
 using HealthyAPP.ApplicationLayer.DTOs.Routine;
+using HealthyAPP.DomainLayer.Entities;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Healthy.APP.Controllers
@@ -46,9 +47,9 @@ namespace Healthy.APP.Controllers
         [Route("updateMealPlan/{id}")]
         public async Task<IActionResult> UpdateMealPlan([FromBody] UpdateMealPlanDTO request)
         {
-            await _mealPlanService.UpdateMealPlan(request);
+            var result = await _mealPlanService.UpdateMealPlan(request);
 
-            return NoContent();
+            return Ok(new { message = result });
         }
 
         [HttpDelete]
@@ -56,9 +57,9 @@ namespace Healthy.APP.Controllers
 
         public async Task<IActionResult> DeleteMealPlan(int id)
         {
-            await _mealPlanService.DeleteMealPlan(id);
+           var result =  await _mealPlanService.DeleteMealPlan(id);
 
-            return NoContent();
+            return Ok(new { message = result });
         }
     }
 }

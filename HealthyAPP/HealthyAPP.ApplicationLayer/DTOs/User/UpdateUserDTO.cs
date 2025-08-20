@@ -16,6 +16,6 @@ namespace HealthyAPP.ApplicationLayer.DTOs.User
         public string Gender { get; set; }
         public decimal Weight { get; set; }
         public decimal Height { get; set; }
-        public string ActivityLevel { get; set; }
+        public string? Activity_Level { get; set; }
     }
 }

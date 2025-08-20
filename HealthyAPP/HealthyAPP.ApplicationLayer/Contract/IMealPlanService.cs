@@ -5,9 +5,9 @@ namespace HealthyAPP.ApplicationLayer.Contract
     public interface IMealPlanService
     {
         Task<MealPlanDTO> CreateMealPlan(CreateMealPlanDTO request);
-        Task DeleteMealPlan(int id);
+        Task<string> DeleteMealPlan(int id);
         Task<List<MealPlanDTO>> GetAllMealPlans();
         Task<MealPlanDTO> GetMealPlanById(int id);
-        Task UpdateMealPlan(UpdateMealPlanDTO request);
+        Task<string> UpdateMealPlan(UpdateMealPlanDTO request);
     }
 }
